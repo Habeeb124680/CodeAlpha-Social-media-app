@@ -1,0 +1,52 @@
+{% extends 'posts/base.html' %}
+{% block title %}{{ profile_user.display_name }} (@{{ profile_user.handle }}){% endblock %}
+{% block content %}
+<div class="center">
+  <div class="feed-header">
+    <h1>{{ profile_user.display_name }}</h1>
+  </div>
+
+  <div style="padding:20px; border-bottom:1px solid var(--line);">
+    <div style="display:flex; justify-content:space-between; align-items:flex-start;">
+      {% if profile_user.avatar %}
+        <img src="{{ profile_user.avatar.url }}" class="avatar" style="width:72px;height:72px;">
+      {% else %}
+        <div class="avatar avatar-initial" style="width:72px;height:72px; font-size:1.6rem;">{{ profile_user.display_name|default:profile_user.username|first|upper }}</div>
+      {% endif %}
+
+      {% if request.user == profile_user %}
+  <a href="{% url 'edit_profile' %}" class="follow-btn">Edit profile</a>
+{% elif request.user.is_authenticated %}
+  <div style="display:flex; gap:10px;">
+    <a href="{% url 'start_conversation' profile_user.id %}" class="follow-btn" style="background:#fff; color:var(--ink); border:1px solid var(--line);">Message</a>
+    <div class="follow-btn {% if is_following %}following{% endif %}" data-user-id="{{ profile_user.id }}" data-url="{% url 'toggle_follow' profile_user.id %}">
+      {% if is_following %}Following{% else %}Follow{% endif %}
+    </div>
+  </div>
+{% endif %}
+    </div>
+
+    <div style="margin-top:12px;">
+      <strong style="font-size:1.15rem;">{{ profile_user.display_name }}</strong>
+      <div style="color:var(--faint);">@{{ profile_user.handle }}</div>
+    </div>
+
+    {% if profile_user.bio %}
+      <p style="margin-top:10px;">{{ profile_user.bio }}</p>
+    {% endif %}
+
+    <div style="display:flex; gap:20px; margin-top:14px; font-size:0.92rem;">
+      <span><strong>{{ following_count }}</strong> <span style="color:var(--faint);">Following</span></span>
+      <span><strong>{{ follower_count }}</strong> <span style="color:var(--faint);">Followers</span></span>
+    </div>
+  </div>
+
+ <div id="postList">
+  {% for item in feed_items %}
+    {% include 'posts/_post.html' with post=item.post reposted_by=item.reposted_by quote_text=item.quote_text %}
+  {% empty %}
+    <p style="padding:20px;">No posts yet.</p>
+  {% endfor %}
+</div>
+</div>
+{% endblock %}

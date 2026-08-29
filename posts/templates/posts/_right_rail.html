@@ -1,0 +1,50 @@
+<div class="right">
+  <form action="{% url 'search' %}" method="get" class="search">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.2-3.2"/></svg>
+    <input type="text" name="q" placeholder="Search" value="{{ request.GET.q|default:'' }}">
+  </form>
+
+  <div class="rail-card">
+    <h3>What's happening</h3>
+    <div class="trend"><div class="cat">Trending</div><div class="name">#bouldering</div></div>
+  </div>
+
+  {% if suggested_users %}
+  <div class="rail-card">
+    <h3>Who to follow</h3>
+    {% for user in suggested_users %}
+  <div class="follow-row">
+    {% if user.handle %}
+      <a href="{% url 'user_profile' user.handle %}">
+    {% endif %}
+        {% if user.avatar %}
+          <img src="{{ user.avatar.url }}" class="avatar">
+        {% else %}
+          <div class="avatar avatar-initial" style="width:38px;height:38px;">{{ user.display_name|default:user.username|first|upper }}</div>
+        {% endif %}
+    {% if user.handle %}
+      </a>
+      <a href="{% url 'user_profile' user.handle %}" class="who" style="color:inherit;">
+    {% else %}
+      <div class="who">
+    {% endif %}
+        <strong>{{ user.display_name|default:user.username }}</strong>
+        <span>@{{ user.handle|default:"—" }}</span>
+    {% if user.handle %}
+      </a>
+    {% else %}
+      </div>
+    {% endif %}
+    {% if request.user.is_authenticated %}
+    <div class="follow-btn" data-user-id="{{ user.id }}" data-url="{% url 'toggle_follow' user.id %}">Follow</div>
+    {% endif %}
+  </div>
+{% endfor %}
+  </div>
+  {% endif %}
+
+  <div class="rail-foot">
+    Terms of Service · Privacy Policy · Cookie Policy · Accessibility<br>
+    © 2026 Social Media. All Right Reserved.
+  </div>
+</div>

@@ -1,0 +1,24 @@
+{% extends 'posts/base.html' %}
+{% block title %}Notifications{% endblock %}
+{% block content %}
+<div class="center">
+  <div class="feed-header"><h1>Notifications</h1></div>
+
+  {% for n in notifications %}
+  <a href="{% if n.verb == 'message' and n.conversation %}{% url 'conversation_detail' n.conversation.id %}{% else %}{% url 'user_profile' n.actor.handle %}{% endif %}" class="notification-row {% if n.id in unread_ids %}unread{% endif %}">
+    {% if n.actor.avatar %}
+      <img src="{{ n.actor.avatar.url }}" class="avatar" style="width:40px;height:40px;">
+    {% else %}
+      <div class="avatar avatar-initial" style="width:40px;height:40px;">{{ n.actor.display_name|default:n.actor.username|first|upper }}</div>
+    {% endif %}
+    <div class="notification-body">
+      <span><strong>{{ n.actor.display_name }}</strong> {{ n.get_verb_display }}</span>
+      {% if n.post %}<div class="notification-post-preview">{{ n.post.text|truncatechars:60 }}</div>{% endif %}
+      <span class="notification-time">{{ n.created_at|timesince }} ago</span>
+    </div>
+  </a>
+{% empty %}
+  <p style="padding:20px;">No notifications yet.</p>
+{% endfor %}
+</div>
+{% endblock %}

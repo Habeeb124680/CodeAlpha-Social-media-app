@@ -1,0 +1,17 @@
+<div class="comment-item">
+  <a href="{% url 'user_profile' comment.author.handle %}">
+    {% if comment.author.avatar %}
+      <img src="{{ comment.author.avatar.url }}" class="avatar" style="width:34px;height:34px;">
+    {% else %}
+      <div class="avatar avatar-initial" style="width:34px;height:34px;">{{ comment.author.display_name|default:comment.author.username|first|upper }}</div>
+    {% endif %}
+  </a>
+  <div class="comment-body">
+    <div class="comment-head">
+      <strong>{{ comment.author.display_name }}</strong>
+      <span class="comment-handle">@{{ comment.author.handle }}</span>
+      <span class="comment-time">{{ comment.created_at|timesince }}</span>
+    </div>
+    <div class="comment-text">{{ comment.text }}</div>
+  </div>
+</div>

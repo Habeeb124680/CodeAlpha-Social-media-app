@@ -1,0 +1,78 @@
+{% if reposted_by %}
+<div class="repost-label">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 2l4 4-4 4"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
+  {% if reposted_by == request.user %}You reposted{% else %}{{ reposted_by.display_name }} reposted{% endif %}
+</div>
+{% if quote_text %}
+<div class="quote-text-wrap">{{ quote_text }}</div>
+{% endif %}
+{% endif %}
+<div class="post">
+  <div>
+    <a href="{% url 'user_profile' post.author.handle %}">
+      {% if post.author.avatar %}
+        <img src="{{ post.author.avatar.url }}" class="avatar">
+      {% else %}
+        <div class="avatar avatar-initial" style="width:44px;height:44px;">{{ post.author.display_name|default:post.author.username|first|upper }}</div>
+      {% endif %}
+    </a>
+  </div>
+  <div class="post-main">
+    <div class="post-head">
+      <a href="{% url 'user_profile' post.author.handle %}" style="color:inherit;">
+        <span class="name">{{ post.author.display_name }}</span>
+      </a>
+      <a href="{% url 'user_profile' post.author.handle %}" style="color:inherit;">
+        <span class="handle">@{{ post.author.handle }}</span>
+      </a>
+      <span class="dot">·</span>
+      <span class="time">{{ post.created_at|timesince }}</span>
+
+      {% if post.author == request.user or reposted_by == request.user %}
+      <div class="post-menu-wrap">
+        <button type="button" class="post-menu-btn">⋯</button>
+        <div class="post-menu">
+          {% if reposted_by == request.user %}
+          <button type="button" class="undo-repost-btn" data-url="{% url 'toggle_repost' post.id %}">Undo repost</button>
+          {% endif %}
+          {% if post.author == request.user %}
+          <button type="button" class="post-delete-btn" data-url="{% url 'delete_post' post.id %}">Delete post</button>
+          {% endif %}
+        </div>
+      </div>
+      {% endif %}
+    </div>
+    {% if post.space %}<div class="post-space"><a href="{% url 'space_detail' post.space.name %}" style="color:inherit;">in #{{ post.space.name }}</a></div>{% endif %}
+    <div class="post-text">{{ post.text }}</div>
+    {% if post.image %}
+      <div><img src="{{ post.image.url }}" class="post-media"></div>
+    {% endif %}
+
+    <div class="post-actions">
+      <div class="post-action comment" data-post-id="{{ post.id }}" data-comments-url="{% url 'post_comments' post.id %}" data-add-comment-url="{% url 'add_comment' post.id %}">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+        <span class="count">{{ post.comments.count }}</span>
+      </div>
+
+      <div class="repost-action-group">
+        <div class="post-action repost repost-trigger {% if post.id in reposted_post_ids %}reposted{% endif %}" data-post-id="{{ post.id }}">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 2l4 4-4 4"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
+          <span class="count">{{ post.reposts.count }}</span>
+        </div>
+        <div class="repost-menu">
+          <button type="button" class="repost-menu-item repost-plain-btn" data-url="{% url 'toggle_repost' post.id %}">Repost</button>
+          <button type="button" class="repost-menu-item repost-quote-btn" data-url="{% url 'toggle_repost' post.id %}">Quote</button>
+        </div>
+      </div>
+
+      <div class="post-action like {% if post.id in liked_post_ids %}liked{% endif %}" data-post-id="{{ post.id }}" data-url="{% url 'toggle_like' post.id %}">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.6l-1-1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8z"/></svg>
+        <span class="count">{{ post.likes.count }}</span>
+      </div>
+
+      <div class="post-action share">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7"/><path d="M16 6l-4-4-4 4"/><path d="M12 2v14"/></svg>
+      </div>
+    </div>
+  </div>
+</div>

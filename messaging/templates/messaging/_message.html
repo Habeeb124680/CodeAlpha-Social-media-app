@@ -1,0 +1,15 @@
+<div class="message-bubble {% if message.sender == request.user %}mine{% else %}theirs{% endif %}" data-message-id="{{ message.id }}" data-text="{% if message.is_deleted %}This message was deleted{% else %}{{ message.text }}{% endif %}" data-sender-name="{% if message.sender == request.user %}You{% else %}{{ message.sender.display_name }}{% endif %}" data-react-url="{% url 'toggle_message_reaction' message.id %}" data-delete-url="{% url 'delete_message' message.id %}" data-is-mine="{% if message.sender == request.user %}1{% else %}0{% endif %}">
+  {% if message.is_deleted %}
+    <div class="message-text deleted-text">This message was deleted</div>
+  {% else %}
+    {% if message.reply_to %}
+    <div class="message-reply-preview">
+      <span class="reply-author">{% if message.reply_to.sender == request.user %}You{% else %}{{ message.reply_to.sender.display_name }}{% endif %}</span>
+      <span class="reply-text">{% if message.reply_to.is_deleted %}This message was deleted{% else %}{{ message.reply_to.text|truncatechars:60 }}{% endif %}</span>
+    </div>
+    {% endif %}
+    <div class="message-text">{{ message.text }}</div>
+    {% include 'messaging/_reactions.html' with message=message %}
+  {% endif %}
+  <div class="message-time">{{ message.created_at|time:"g:i A" }}</div>
+</div>

@@ -1,0 +1,39 @@
+{% extends 'posts/base.html' %}
+{% block title %}{{ other_user.display_name }}{% endblock %}
+{% block content %}
+<div class="center">
+  <div class="feed-header">
+    <h1>{{ other_user.display_name }}</h1>
+  </div>
+
+  <div id="messageThread" class="message-thread" data-conversation-id="{{ conversation.id }}" data-last-id="{% if messages_list %}{{ messages_list.last.id }}{% else %}0{% endif %}">
+    {% for message in messages_list %}
+      {% include 'messaging/_message.html' with message=message %}
+    {% endfor %}
+  </div>
+
+  <div id="replyPreviewBanner" class="reply-preview-banner" style="display:none;">
+    <div class="reply-preview-content">
+      Replying to <strong id="replyPreviewAuthor"></strong>: <span id="replyPreviewText"></span>
+    </div>
+    <button type="button" id="cancelReplyBtn">&times;</button>
+  </div>
+
+  <div class="message-composer">
+    <textarea id="messageInput" placeholder="Write a message..." rows="1"></textarea>
+    <button type="button" id="sendMessageBtn" data-url="{% url 'send_message' conversation.id %}">Send</button>
+  </div>
+</div>
+
+<div id="messageContextMenu" class="message-context-menu" style="display:none;">
+  <div class="context-emoji-row">
+    <span data-emoji="❤️">❤️</span>
+    <span data-emoji="😂">😂</span>
+    <span data-emoji="👍">👍</span>
+    <span data-emoji="😮">😮</span>
+    <span data-emoji="😢">😢</span>
+  </div>
+  <button type="button" id="contextReplyBtn">Reply</button>
+  <button type="button" id="contextDeleteBtn" style="display:none;">Delete</button>
+</div>
+{% endblock %}

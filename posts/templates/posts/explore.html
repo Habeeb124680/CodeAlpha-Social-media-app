@@ -1,0 +1,30 @@
+{% extends 'posts/base.html' %}
+{% block title %}Explore{% endblock %}
+{% block content %}
+<div class="center">
+  <div class="feed-header"><h1>Explore</h1></div>
+
+  <div class="explore-spaces">
+    {% for space in spaces %}
+      <a href="{% url 'space_detail' space.name %}" class="space-chip">
+        <span class="space-chip-name">#{{ space.name }}</span>
+        <span class="space-chip-count">{{ space.post_count }} post{{ space.post_count|pluralize }}</span>
+      </a>
+    {% empty %}
+      <p class="no-comments" style="padding:20px;">No spaces yet.</p>
+    {% endfor %}
+  </div>
+
+  <div class="feed-header" style="border-top:1px solid var(--line); padding-top:16px;">
+    <h1 style="font-size:1.05rem;">Trending posts</h1>
+  </div>
+
+  <div id="postList">
+    {% for post in trending_posts %}
+      {% include 'posts/_post.html' with post=post reposted_by=None quote_text='' %}
+    {% empty %}
+      <p style="padding:20px;">Nothing trending yet.</p>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

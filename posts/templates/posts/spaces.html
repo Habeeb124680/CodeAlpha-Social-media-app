@@ -1,0 +1,18 @@
+{% extends 'posts/base.html' %}
+{% block title %}Spaces{% endblock %}
+{% block content %}
+<div class="center">
+  <div class="feed-header"><h1>Spaces</h1></div>
+
+  {% for space in spaces %}
+    <a href="{% url 'space_detail' space.name %}" class="space-directory-row">
+      <div>
+        <div class="space-directory-name">#{{ space.name }}</div>
+        <div class="space-directory-count">{{ space.post_count }} post{{ space.post_count|pluralize }}</div>
+      </div>
+    </a>
+  {% empty %}
+    <p style="padding:20px;">No spaces yet.</p>
+  {% endfor %}
+</div>
+{% endblock %}

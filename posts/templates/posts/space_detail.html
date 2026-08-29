@@ -1,0 +1,17 @@
+{% extends 'posts/base.html' %}
+{% block title %}#{{ space.name }}{% endblock %}
+{% block content %}
+<div class="center">
+  <div class="feed-header">
+    <h1>#{{ space.name }}</h1>
+  </div>
+
+  <div id="postList">
+    {% for post in posts %}
+      {% include 'posts/_post.html' with post=post reposted_by=None quote_text='' %}
+    {% empty %}
+      <p style="padding:20px;">No posts in this space yet.</p>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

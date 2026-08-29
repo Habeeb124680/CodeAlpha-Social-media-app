@@ -1,0 +1,25 @@
+{% extends 'posts/base.html' %}
+{% block title %}Log in{% endblock %}
+{% block content %}
+<div class="center">
+  <div class="auth-wrap">
+    <div class="auth-card">
+      <h1>Welcome back</h1>
+      <div class="sub">Log in to continue.</div>
+      <form method="post">
+          {% csrf_token %}
+          {{ form.non_field_errors }}
+          {% for field in form %}
+            <div class="form-group">
+              <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+              {{ field }}
+              {{ field.errors }}
+            </div>
+          {% endfor %}
+          <button type="submit" class="auth-submit">Log in</button>
+      </form>
+      <div class="auth-switch">New here? <a href="{% url 'signup' %}">Create an account</a></div>
+    </div>
+  </div>
+</div>
+{% endblock %}

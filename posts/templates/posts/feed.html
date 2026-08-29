@@ -1,0 +1,75 @@
+{% extends 'posts/base.html' %}
+
+{% block title %}Home{% endblock %}
+
+{% block content %}
+<div class="center">
+  <div class="feed-header">
+    <h1>Home</h1>
+    <div class="tabs">
+  <a href="{% url 'feed' %}" class="tab {% if active_tab == 'for_you' %}active{% endif %}">For you</a>
+  <a href="{% url 'feed' %}?tab=following" class="tab {% if active_tab == 'following' %}active{% endif %}">Following</a>
+</div>
+  </div>
+
+  <div class="composer">
+  <div>
+    {% if request.user.handle %}
+      <a href="{% url 'user_profile' request.user.handle %}">
+    {% endif %}
+        {% if request.user.avatar %}
+          <img src="{{ request.user.avatar.url }}" class="avatar">
+        {% else %}
+          <div class="avatar avatar-initial" style="width:44px;height:44px;">{{ request.user.display_name|default:request.user.username|first|upper }}</div>
+        {% endif %}
+    {% if request.user.handle %}
+      </a>
+    {% endif %}
+  </div>
+    <div class="composer-body">
+      <textarea placeholder="What's happening in your spaces?" rows="1" maxlength="280"></textarea>
+
+      <input type="text" id="spaceInput" class="space-input" placeholder="Add a space (optional, e.g. bouldering)" maxlength="50" pattern="[a-zA-Z0-9\-]*" title="Letters, numbers, and hyphens only">
+
+      <div id="imagePreview" class="image-preview" style="display:none;">
+        <img id="imagePreviewImg" src="" alt="Selected image">
+        <button type="button" id="removeImageBtn" class="remove-image-btn">&times;</button>
+      </div>
+
+      <div class="composer-tools" style="position:relative;">
+        <div class="composer-icons">
+          <input type="file" id="imageInput" accept="image/*" style="display:none;">
+          <button type="button" id="imageBtn" title="Add image"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="1.5"/><path d="m21 15-5-5-9 9"/></svg></button>
+          <button type="button" id="emojiBtn" title="Add emoji"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M9 10h.01M15 10h.01"/><path d="M8 15c1.5 1.4 3 2 4 2s2.5-.6 4-2"/></svg></button>
+          <button type="button" id="scheduleBtn" title="Schedule post"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="5" width="16" height="14" rx="2"/><path d="M8 3v4M16 3v4M4 10h16"/></svg></button>
+
+          <div id="emojiPicker" class="emoji-picker" style="display:none;">
+            <span>😀</span><span>😂</span><span>😍</span><span>🥲</span><span>😎</span>
+            <span>🤔</span><span>👍</span><span>🙌</span><span>🔥</span><span>💯</span>
+            <span>🎉</span><span>❤️</span><span>😢</span><span>😮</span><span>🙏</span>
+          </div>
+        </div>
+        <div class="compose-post" data-url="{% url 'create_post' %}">Post</div>
+      </div>
+    </div>
+  </div>
+
+  <div id="postList">
+  {% for item in feed_items %}
+  {% include 'posts/_post.html' with post=item.post reposted_by=item.reposted_by quote_text=item.quote_text %}
+{% empty %}
+  {% if active_tab == 'following' %}
+    <p style="padding:20px;">
+      {% if request.user.is_authenticated %}
+        No posts yet from people you follow. <a href="{% url 'explore' %}" style="color:var(--electric);">Explore</a> to find people to follow.
+      {% else %}
+        <a href="{% url 'login' %}" style="color:var(--electric);">Log in</a> to see posts from people you follow.
+      {% endif %}
+    </p>
+  {% else %}
+    <p style="padding:20px;">No posts yet.</p>
+  {% endif %}
+{% endfor %}
+</div>
+</div>
+{% endblock %}
